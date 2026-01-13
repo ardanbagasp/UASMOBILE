@@ -1,0 +1,173 @@
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const KasirApp());
+}
+
+class KasirApp extends StatelessWidget {
+  const KasirApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Aplikasi Kasir',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(primarySwatch: Colors.teal),
+      home: const LoginPage(),
+    );
+  }
+}
+
+/* ================= LOGIN ================= */
+
+class LoginPage extends StatelessWidget {
+  const LoginPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: ElevatedButton(
+          child: const Text("Login sebagai Kasir"),
+          onPressed: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(builder: (_) => const HomePage()),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/* ================= HOME ================= */
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final List<Product> products = [];
+  final List<Product> cart = [];
+
+  int get total =>
+      cart.fold(0, (sum, item) => sum + item.price);
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Kasir Sederhana")),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView.builder(
+              itemCount: products.length,
+              itemBuilder: (_, i) {
+                return ListTile(
+                  title: Text(products[i].name),
+                  trailing: Text("Rp ${products[i].price}"),
+                  onTap: () {
+                    setState(() {
+                      cart.add(products[i]);
+                    });
+                  },
+                );
+              },
+            ),
+          ),
+          const Divider(),
+          Text("Total: Rp $total",
+              style: const TextStyle(fontSize: 20)),
+          ElevatedButton(
+            child: const Text("Simpan Transaksi"),
+            onPressed: () {
+              setState(() {
+                cart.clear();
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text("Transaksi berhasil")),
+              );
+            },
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        child: const Icon(Icons.add),
+        onPressed: () async {
+          final result = await Navigator.push<Product>(
+            context,
+            MaterialPageRoute(builder: (_) => const AddProductPage()),
+          );
+          if (result != null) {
+            setState(() {
+              products.add(result);
+            });
+          }
+        },
+      ),
+    );
+  }
+}
+
+/* ================= ADD PRODUCT ================= */
+
+class AddProductPage extends StatefulWidget {
+  const AddProductPage({super.key});
+
+  @override
+  State<AddProductPage> createState() => _AddProductPageState();
+}
+
+class _AddProductPageState extends State<AddProductPage> {
+  final nameController = TextEditingController();
+  final priceController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text("Tambah Produk")),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: "Nama Produk"),
+            ),
+            TextField(
+              controller: priceController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(labelText: "Harga"),
+            ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              child: const Text("Simpan"),
+              onPressed: () {
+                Navigator.pop(
+                  context,
+                  Product(
+                    name: nameController.text,
+                    price: int.parse(priceController.text),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/* ================= MODEL ================= */
+
+class Product {
+  final String name;
+  final int price;
+
+  Product({required this.name, required this.price});
+}
